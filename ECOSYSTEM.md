@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | Unity | [CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) | 约 1.67 万★ | 连接 AI 助手与 Unity 编辑器，管理资源、场景、脚本与自动化任务 |
 | Godot | [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai) | 约 4200★ | Godot 编辑器内插件，内置 MCP Server 与 AI 工具，装好即用 |
-| Blender | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-breaker) | 约 3.94 万★ | 通过 Blender 插件让大模型操作 Blender，生成与调整 3D 模型、材质与场景 |
+| Blender | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | 约 3.94 万★ | 通过 Blender 插件让大模型操作 Blender，生成与调整 3D 模型、材质与场景 |
 | 全流程 | [nexu-io/opengame](https://github.com/nexu-io/opengame) | 约 7000★ | 面向代码代理的游戏开发 Agent Skills 包，覆盖 Unity / Unreal 及多平台发布 |
 | 3D 建模 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | 约 2.95 万★ | 纯 Rust 的轻量 3D 建模引擎，支持 CLI / MCP，可导出 `.glb`、`.stl`、`.obj`、`.blend` 等 |
 
