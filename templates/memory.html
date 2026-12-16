@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    background: radial-gradient(circle at 80% 0%, #311b4f 0%, #140f2b 50%, #070512 100%);
+    color: #f1eaff;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shell { width: min(460px, 100%); }
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px 12px;
+    font-size: 13px;
+    letter-spacing: .03em;
+    color: #b9a9dd;
+  }
+  .hud span { white-space: nowrap; }
+  .hud strong { color: #fff; font-size: 17px; font-variant-numeric: tabular-nums; margin-left: 2px; }
+  .stage {
+    position: relative;
+    padding: 12px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .045);
+    box-shadow: 0 0 0 1px rgba(196, 181, 253, .2), 0 22px 60px rgba(109, 40, 217, .25);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+  .card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    cursor: pointer;
+    perspective: 800px;
+    font: inherit;
+  }
+  .card:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+  .card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform .38s cubic-bezier(.2, .8, .2, 1);
+  }
+  .card.flipped .card-inner,
+  .card.matched .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .back {
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 6px, transparent 6px 12px),
+      linear-gradient(145deg, #4c1d95, #7c3aed 55%, #a855f7);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 14px rgba(0, 0, 0, .3);
+    color: rgba(255, 255, 255, .55);
+    font-size: clamp(18px, 5vw, 26px);
+    font-weight: 800;
+  }
+  .front {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #fdf4ff, #ede9fe);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 6px 14px rgba(0, 0, 0, .22);
+    font-size: clamp(24px, 8vw, 38px);
+    line-height: 1;
+  }
+  .card.matched .front {
+    background: linear-gradient(160deg, #d1fae5, #a7f3d0);
+    box-shadow: inset 0 0 0 2px #34d399, 0 0 22px rgba(52, 211, 153, .35);
+    animation: pop .3s ease;
+  }
+  .card.matched { cursor: default; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.07); }
+    100% { transform: scale(1); }
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 26px;
+    border-radius: 22px;
+    text-align: center;
+    background: rgba(10, 6, 24, .8);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity .22s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h2 { margin: 0; font-size: clamp(24px, 6vw, 34px); letter-spacing: .03em; }
+  .overlay p { margin: 0; max-width: 28ch; line-height: 1.65; color: #c9bce6; font-size: 14px; }
+  .overlay button {
+    margin-top: 12px;
+    padding: 12px 34px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    color: #1f0a3d;
+    background: linear-gradient(135deg, #f0abfc, #a78bfa);
+    box-shadow: 0 8px 28px rgba(167, 139, 250, .35);
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .overlay button:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(167, 139, 250, .45); }
+  .overlay button:active { transform: translateY(0); }
+  .footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .ghost {
+    flex: none;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(196, 181, 253, .4);
+    background: rgba(167, 139, 250, .1);
+    color: #ddd6fe;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ghost:hover { background: rgba(167, 139, 250, .22); }
+  .hint { margin: 0; text-align: right; font-size: 12px; color: #9b8bbd; line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner { transition: none; }
+    .card.matched .front { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="shell" id="app" data-game-root>
+  <header class="hud">
+    <span>步数 <strong id="moves">0</strong></span>
+    <span>用时 <strong id="time">0:00</strong></span>
+    <span>最佳步数 <strong id="best">—</strong></span>
+  </header>
+  <div class="stage">
+    <div class="grid" id="grid" aria-label="记忆配对卡片"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="overlay-title">{{TITLE}}</h2>
+      <p id="overlay-text">翻开两张卡片，找出所有相同的水果。步数越少、用时越短，表现越好。</p>
+      <button id="action" type="button">开始游戏</button>
+    </div>
+  </div>
+  <div class="footer">
+    <button id="reset" class="ghost" type="button">重新开始</button>
+    <p class="hint">点击 / 轻触翻牌 · 键盘 Tab + 回车也可以玩</p>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const SYMBOLS = ['🍓', '🍋', '🍇', '🍑', '🥝', '🍒', '🥥', '🍍'];
+  const grid = document.getElementById('grid');
+  const movesEl = document.getElementById('moves');
+  const timeEl = document.getElementById('time');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlayText = document.getElementById('overlay-text');
+  const actionBtn = document.getElementById('action');
+  const resetBtn = document.getElementById('reset');
+
+  let first = null;
+  let second = null;
+  let locked = false;
+  let moves = 0;
+  let matchedPairs = 0;
+  let elapsed = 0;
+  let running = false;
+  let startedAt = 0;
+  let timerId = null;
+  let best = loadBest();
+
+  if (best !== null) bestEl.textContent = String(best);
+
+  function loadBest() {
+    try {
+      const raw = localStorage.getItem('game-forge-memory-best');
+      if (raw === null) return null;
+      const value = parseInt(raw, 10);
+      return Number.isFinite(value) && value > 0 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveBest(value) {
+    try {
+      localStorage.setItem('game-forge-memory-best', String(value));
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function formatTime(totalSeconds) {
+    const s = Math.max(0, Math.floor(totalSeconds));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+
+  function updateHud() {
+    movesEl.textContent = String(moves);
+    timeEl.textContent = formatTime(elapsed);
+    bestEl.textContent = best === null ? '—' : String(best);
+  }
+
+  function stopTimer() {
+    running = false;
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function tick() {
+    if (!running) return;
+    elapsed = (Date.now() - startedAt) / 1000;
+    timeEl.textContent = formatTime(elapsed);
+  }
+
+  function startTimer() {
+    if (running) return;
+    running = true;
+    startedAt = Date.now() - elapsed * 1000;
+    timerId = setInterval(tick, 200);
+  }
+
+  function buildBoard() {
+    grid.innerHTML = '';
+    const deck = shuffle(SYMBOLS.concat(SYMBOLS));
+    deck.forEach((symbol, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card';
+      card.dataset.symbol = symbol;
+      card.dataset.index = String(index);
+      card.setAttribute('aria-label', '未翻开的卡片');
+      card.innerHTML =
+        '<span class="card-inner">' +
+        '<span class="face back" aria-hidden="true">✦</span>' +
+        '<span class="face front" aria-hidden="true">' + symbol + '</span>' +
+        '</span>';
+      card.addEventListener('click', () => flipCard(card));
+      grid.appendChild(card);
+    });
+  }
+
+  function startGame() {
+    stopTimer();
+    first = null;
+    second = null;
+    locked = false;
+    moves = 0;
+    matchedPairs = 0;
+    elapsed = 0;
+    buildBoard();
+    updateHud();
+    overlay.classList.add('hidden');
+  }
+
+  function flipCard(card) {
+    if (locked) return;
+    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    startTimer();
+    card.classList.add('flipped');
+    card.setAttribute('aria-label', '已翻开：' + card.dataset.symbol);
+
+    if (first === null) {
+      first = card;
+      return;
+    }
+    second = card;
+    moves += 1;
+    updateHud();
+
+    const a = first;
+    const b = second;
+    first = null;
+    second = null;
+
+    if (a.dataset.symbol === b.dataset.symbol) {
+      locked = true;
+      setTimeout(() => {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        a.setAttribute('aria-label', '已配对：' + a.dataset.symbol);
+        b.setAttribute('aria-label', '已配对：' + b.dataset.symbol);
+        matchedPairs += 1;
+        locked = false;
+        if (matchedPairs === SYMBOLS.length) finishGame();
+      }, 360);
+    } else {
+      locked = true;
+      setTimeout(() => {
+        a.classList.remove('flipped');
+        b.classList.remove('flipped');
+        a.setAttribute('aria-label', '未翻开的卡片');
+        b.setAttribute('aria-label', '未翻开的卡片');
+        locked = false;
+      }, 820);
+    }
+  }
+
+  function finishGame() {
+    tick();
+    stopTimer();
+    const finalSeconds = Math.max(1, Math.round(elapsed));
+    elapsed = finalSeconds;
+    updateHud();
+    let newRecord = false;
+    if (best === null || moves < best) {
+      best = moves;
+      saveBest(best);
+      newRecord = true;
+      bestEl.textContent = String(best);
+    }
+    overlayTitle.textContent = '全部配对成功！';
+    overlayText.textContent =
+      `用时 ${formatTime(finalSeconds)} · 步数 ${moves}` +
+      (newRecord ? ' · 新纪录！' : ` · 最佳步数 ${best}`);
+    actionBtn.textContent = '再来一局';
+    overlay.classList.remove('hidden');
+    actionBtn.focus();
+  }
+
+  actionBtn.addEventListener('click', startGame);
+  resetBtn.addEventListener('click', startGame);
+
+  buildBoard();
+  updateHud();
+})();
+</script>
+</body>
+</html>
