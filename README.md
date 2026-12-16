@@ -93,6 +93,7 @@ game-forge-skill/
 │   ├── snake.html        # 霓虹贪吃蛇
 │   └── memory.html       # 水果记忆翻牌
 ├── tests/test_gamegen.py # 单元测试与 CLI 测试
+├── ECOSYSTEM.md          # 游戏开发 AI 插件生态导航
 ├── LICENSE
 └── README.md
 ```
@@ -113,6 +114,10 @@ python -m unittest discover -s tests -v
 ```
 
 测试覆盖：模板注册、渲染与标题转义、生成/覆盖保护、合集生成、校验器正反用例、CLI 退出码与 JSON 输出。四套模板的内联脚本也通过 Node 语法检查与无头 Chromium 实际试玩验证。
+
+## 游戏开发生态
+
+引擎内开发（Unity / Godot / Unreal / Blender）与 3D 建模的热门 AI 插件清单、账号下的 fork 镜像及搭配方式见 [`ECOSYSTEM.md`](ECOSYSTEM.md)。
 
 ## License
 
