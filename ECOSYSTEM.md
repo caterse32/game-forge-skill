@@ -22,6 +22,12 @@
 | 全流程 | [nexu-io/opengame](https://github.com/nexu-io/opengame) | 约 7000★ | 面向代码代理的游戏开发 Agent Skills 包，覆盖 Unity / Unreal 及多平台发布 |
 | 3D 建模 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | 约 2.95 万★ | 纯 Rust 的轻量 3D 建模引擎，支持 CLI / MCP，可导出 `.glb`、`.stl`、`.obj`、`.blend` 等 |
 
+## 更多热门 AI 代理插件（官方仓库）
+
+| 方向 | 项目 | 热度 | 用途 |
+| --- | --- | --- | --- |
+| 演示文稿（PPT） | [hugohe3/ppt-master](https://github.com/hugohe3/ppt-master) | 约 8.6 万★ | 在任意 AI 代理里把文档或主题生成原生可编辑的 PowerPoint，支持原生形状、图表、表格、公式、动画与旁白，可套用你自己的 `.pptx` 模板 |
+
 ## 怎么搭配 game-forge-skill
 
 1. **纯网页小游戏 / game jam 原型**：直接用本仓库的 `gamegen.py new <模板>` 生成单文件 HTML5 游戏，改完就能分享
